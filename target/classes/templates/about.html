@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О нас - Alcohol Store</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+        header { background: linear-gradient(to right, #4a5568, #2d3748); color: white; padding: 30px 20px; text-align: center; }
+        nav { background: #2d3748; padding: 15px; text-align: center; }
+        nav a { color: white; text-decoration: none; margin: 0 20px; font-size: 18px; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .about { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 12px 30px; background: #4299e1; color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+        footer { background: #2d3748; color: white; text-align: center; padding: 20px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Военторг "Защитник"</h1>
+    <p>О нашем магазине</p>
+</header>
+
+<nav>
+    <a href="/">Главная</a>
+    <a href="/catalog">Каталог</a>
+    <a href="/favorites">❤️ Избранное
+        <span th:if="${favoritesCount > 0}" th:text="'(' + ${favoritesCount} + ')'"
+              style="background: #e53e3e; color: white; padding: 2px 6px; border-radius: 10px; font-size: 12px;">
+        </span>
+    </a>
+    <a href="/cart">🛒 Корзина
+        <span th:if="${cartItemsCount > 0}" th:text="'(' + ${cartItemsCount} + ')'"
+              style="background: #4299e1; color: white; padding: 2px 6px; border-radius: 10px; font-size: 12px;">
+        </span>
+    </a>
+    <a href="/about">О нас</a>
+</nav>
+
+<div class="container">
+    <div class="about">
+        <h2>О компании Военторг "Защитник"</h2>
+        <p>Мы — современный онлайн-магазин специальных военных товаров, предлагающий широкий ассортимент  от проверенных производителей.</p>
+
+        <h3>Наши преимущества:</h3>
+        <ul>
+            <li>✅ Широкий выбор товара</li>
+            <li>✅ Гарантия качества</li>
+            <li>✅ Быстрая доставка</li>
+            <li>✅ Профессиональные консультанты</li>
+        </ul>
+
+        <h3>Контакты:</h3>
+        <p><strong>Адрес:</strong> г. Москва, ул. Армейская, д. 15</p>
+        <p><strong>Телефон:</strong> +7 (495) 765-43-21</p>
+        <p><strong>Email:</strong>  info@zashitnik-store.ru</p>
+        <p><strong>Режим работы:</strong> Пн-Пт: 9:00-20:00, Сб-Вс: 10:00-18:00</p>
+
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/catalog" class="btn">Перейти в каталог</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2024 Военторг "Защитник". Все права защищены.</p>
+    <p>Использование материалов сайта возможно только с письменного разрешения</p>
+</footer>
+</body>
+</html>

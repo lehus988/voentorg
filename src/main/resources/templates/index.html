@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - Военторг "Защитник"</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #006400; /* Темно-зеленый армейский */
+            --secondary-color: #8B4513; /* Коричневый хаки */
+            --dark-color: #2F4F4F; /* Темный грифельный */
+            --light-color: #f8f9fa;
+            --camo-green: #556B2F;
+            --camo-brown: #8B7355;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--secondary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('/images/products/zastavka.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 150px 0;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .hero-section .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #ffffff, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            margin-bottom: 30px;
+            font-weight: 300;
+            line-height: 1.4;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .category-card {
+            border: 2px solid var(--camo-brown);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(139, 115, 85, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .category-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .featured-product {
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+            transition: transform 0.3s;
+            border: 1px solid #ddd;
+            height: 100%;
+        }
+
+        .featured-product:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .btn-military {
+            background: linear-gradient(135deg, var(--primary-color), #004d00);
+            border-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(0, 100, 0, 0.3);
+        }
+
+        .btn-military:hover {
+            background: linear-gradient(135deg, #004d00, var(--primary-color));
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 100, 0, 0.4);
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+            margin-top: 80px;
+        }
+
+        .badge-count {
+            background-color: var(--secondary-color) !important;
+            font-size: 0.7rem;
+        }
+
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .military-badge {
+            display: inline-block;
+            background: var(--camo-green);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 3px;
+            border: 1px solid var(--camo-brown);
+        }
+
+        .benefit-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color), var(--camo-green));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .section-title {
+            color: var(--dark-color);
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .feature-box {
+            background: white;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            height: 100%;
+            border-top: 4px solid var(--secondary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .category-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .category-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(139, 69, 19, 0.8);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin: 10px 5px;
+            border: 1px solid #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-badge-container {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<!-- Навигация -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--dark-color);">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-shield-alt"></i> Военторг "Защитник"
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/}">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/catalog}">Каталог</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/about}">О нас</a>
+                </li>
+            </ul>
+
+            <div class="navbar-nav">
+                <a class="nav-link position-relative" th:href="@{/favorites}">
+                    <i class="fas fa-heart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-count"
+                          th:text="${favoritesCount != null ? favoritesCount : 0}">0</span>
+                </a>
+                <a class="nav-link position-relative" th:href="@{/cart}">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-count"
+                          th:text="${cartItemsCount != null ? cartItemsCount : 0}">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Герой секция с фото -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">Военторг "Защитник"</h1>
+        <p class="hero-subtitle">Снаряжение и экипировка для профессионалов</p>
+        <p class="hero-description">
+            Качественное военное снаряжение, тактическая экипировка<br>и аксессуары от проверенных производителей
+        </p>
+        <div class="hero-badge-container">
+            <span class="hero-badge">Надежность</span>
+            <span class="hero-badge">Качество</span>
+            <span class="hero-badge">Проверено</span>
+            <span class="hero-badge">Сертификаты</span>
+        </div>
+        <a th:href="@{/catalog}" class="btn btn-military btn-lg mt-4">
+            <i class="fas fa-flag me-2"></i>Перейти в каталог
+        </a>
+    </div>
+</section>
+
+<!-- Категории -->
+<section class="categories py-5">
+    <div class="container">
+        <h2 class="section-title">🎖️ Основные категории товаров</h2>
+        <div class="row g-4">
+            <!-- Форма -->
+            <div class="col-md-4">
+                <a href="/catalog?category=форма" class="category-link">
+                    <div class="category-card text-center p-4">
+                        <div class="category-icon">
+                            <i class="fas fa-tshirt"></i>
+                        </div>
+                        <h4>Военная форма</h4>
+                        <p>Полевая, парадная и специальная форма различных родов войск</p>
+                        <div class="mt-3">
+                            <span class="military-badge">Камуфляж</span>
+                            <span class="military-badge">Зимняя</span>
+                            <span class="military-badge">Летняя</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Обувь -->
+            <div class="col-md-4">
+                <a href="/catalog?category=обувь" class="category-link">
+                    <div class="category-card text-center p-4">
+                        <div class="category-icon">
+                            <i class="fas fa-shoe-prints"></i>
+                        </div>
+                        <h4>Обувь</h4>
+                        <p>Берцы, ботинки, сапоги тактические и армейские</p>
+                        <div class="mt-3">
+                            <span class="military-badge">Берцы</span>
+                            <span class="military-badge">Сапоги</span>
+                            <span class="military-badge">Ботинки</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Экипировка -->
+            <div class="col-md-4">
+                <a href="/catalog?category=экипировка" class="category-link">
+                    <div class="category-card text-center p-4">
+                        <div class="category-icon">
+                            <i class="fas fa-vest"></i>
+                        </div>
+                        <h4>Экипировка</h4>
+                        <p>Рюкзаки, разгрузочные жилеты, бронежилеты, тактические пояса</p>
+                        <div class="mt-3">
+                            <span class="military-badge">Рюкзаки</span>
+                            <span class="military-badge">Жилеты</span>
+                            <span class="military-badge">Броня</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Популярные товары -->
+<section class="featured-products py-5" style="background-color: #f8f9fa;">
+    <div class="container">
+        <h2 class="section-title">🔥 Популярные товары</h2>
+        <div class="row g-4">
+            <!-- Товар 1 -->
+            <div class="col-md-3">
+                <div class="featured-product p-3">
+                    <img src="/images/products/letopole.jpg"
+                         class="card-img-top rounded"
+                         alt="Полевая форма"
+                         onerror="this.src='https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Форма'">
+                    <div class="p-2">
+                        <h5>Полевая форма 'Камуфляж'</h5>
+                        <p class="text-muted small">Летняя полевая форма</p>
+                        <p class="product-price">4 500 ₽</p>
+                        <a th:href="@{/catalog}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Товар 2 -->
+            <div class="col-md-3">
+                <div class="featured-product p-3">
+                    <img src="/images/products/berccombat.jpg"
+                         class="card-img-top rounded"
+                         alt="Берцы Комбат"
+                         onerror="this.src='https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Берцы'">
+                    <div class="p-2">
+                        <h5>Берцы 'Комбат'</h5>
+                        <p class="text-muted small">Тактические берцы</p>
+                        <p class="product-price">6 200 ₽</p>
+                        <a th:href="@{/catalog}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Товар 3 -->
+            <div class="col-md-3">
+                <div class="featured-product p-3">
+                    <img src="/images/products/razgruz.jpg"
+                         class="card-img-top rounded"
+                         alt="Разгрузочный жилет"
+                         onerror="this.src='https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Жилет'">
+                    <div class="p-2">
+                        <h5>Разгрузочный жилет</h5>
+                        <p class="text-muted small">Тактический жилет MOLLE</p>
+                        <p class="product-price">8 500 ₽</p>
+                        <a th:href="@{/catalog}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Товар 4 -->
+            <div class="col-md-3">
+                <div class="featured-product p-3">
+                    <img src="/images/products/ruksak30l.jpg"
+                         class="card-img-top rounded"
+                         alt="Тактический рюкзак"
+                         onerror="this.src='https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Рюкзак'">
+                    <div class="p-2">
+                        <h5>Тактический рюкзак 30л</h5>
+                        <p class="text-muted small">Армейский рюкзак</p>
+                        <p class="product-price">3 800 ₽</p>
+                        <a th:href="@{/catalog}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a th:href="@{/catalog}" class="btn btn-military">
+                <i class="fas fa-list me-2"></i>Смотреть весь каталог
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Преимущества -->
+<section class="benefits py-5">
+    <div class="container">
+        <h2 class="section-title">✅ Наши преимущества</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h5>Качество</h5>
+                    <p class="text-muted">Только сертифицированная продукция от проверенных производителей</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5>Надежность</h5>
+                    <p class="text-muted">Протестированное снаряжение, готовое к экстремальным условиям</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h5>Доставка</h5>
+                    <p class="text-muted">Быстрая доставка по всей России. Самовывоз из магазина</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5>Поддержка</h5>
+                    <p class="text-muted">Консультации специалистов по подбору экипировки</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Футер -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-shield-alt me-2"></i>Военторг "Защитник"</h5>
+                <p>Качественное военное снаряжение и экипировка для профессионалов и любителей</p>
+                <div class="mt-3">
+                    <span class="military-badge">Надежность</span>
+                    <span class="military-badge">Качество</span>
+                    <span class="military-badge">Проверено</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h5>Контакты</h5>
+                <p><i class="fas fa-map-marker-alt me-2"></i> Москва, ул. Армейская, 15</p>
+                <p><i class="fas fa-phone me-2"></i> +7 (495) 765-43-21</p>
+                <p><i class="fas fa-envelope me-2"></i> info@zashitnik-store.ru</p>
+                <p><i class="fas fa-clock me-2"></i> Пн-Пт: 9:00-20:00, Сб-Вс: 10:00-18:00</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Мы в соцсетях</h5>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-light me-3" style="font-size: 1.5rem;">
+                        <i class="fab fa-vk"></i>
+                    </a>
+                    <a href="#" class="text-light me-3" style="font-size: 1.5rem;">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="#" class="text-light me-3" style="font-size: 1.5rem;">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="#" class="text-light" style="font-size: 1.5rem;">
+                        <i class="fab fa-odnoklassniki"></i>
+                    </a>
+                </div>
+                <h5 class="mt-4">Принимаем к оплате</h5>
+                <div class="mt-2">
+                    <i class="fab fa-cc-visa fa-2x me-2 text-light"></i>
+                    <i class="fab fa-cc-mastercard fa-2x me-2 text-light"></i>
+                    <i class="fab fa-cc-mir fa-2x text-light"></i>
+                </div>
+            </div>
+        </div>
+        <hr class="bg-light mt-4">
+        <div class="text-center">
+            <p>&copy; 2024 Военторг "Защитник". Все права защищены.</p>
+            <p class="small">Использование материалов сайта возможно только с письменного разрешения</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

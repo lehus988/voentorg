@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Выбор типа входа - Alcohol Store</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 800px;
+            width: 90%;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .choices {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 40px;
+            gap: 20px;
+        }
+        .choice-card {
+            flex: 1;
+            min-width: 300px;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .choice-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        .choice-card.admin {
+            border-color: #f44336;
+        }
+        .choice-card.visitor {
+            border-color: #4CAF50;
+        }
+        .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .admin .icon {
+            color: #f44336;
+        }
+        .visitor .icon {
+            color: #4CAF50;
+        }
+        h2 {
+            margin: 0 0 15px;
+        }
+        .description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .admin .btn {
+            background: #f44336;
+        }
+        .visitor .btn {
+            background: #4CAF50;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🍷 Добро пожаловать в Alcohol Store!</h1>
+        <p>Выберите способ входа в систему</p>
+    </div>
+
+    <div class="choices">
+        <a th:href="@{/admin-login}" class="choice-card admin">
+            <div class="icon">👑</div>
+            <h2>Вход для администратора</h2>
+            <div class="description">
+                Доступ к управлению магазином, просмотру статистики
+                и управлению пользователями.
+            </div>
+            <span class="btn">Войти как администратор</span>
+        </a>
+
+        <a th:href="@{/visitor-login}" class="choice-card visitor">
+            <div class="icon">👤</div>
+            <h2>Вход для посетителя</h2>
+            <div class="description">
+                Просмотр каталога товаров, оформление заказов
+                и добавление товаров в избранное.
+            </div>
+            <span class="btn">Войти как посетитель</span>
+        </a>
+    </div>
+
+    <div class="footer">
+        <p>Нет учетной записи? <a th:href="@{/register}">Зарегистрироваться</a></p>
+        <p style="font-size: 0.9em; margin-top: 10px;">© 2024 Alcohol Store. Все права защищены.</p>
+    </div>
+</div>
+</body>
+</html>

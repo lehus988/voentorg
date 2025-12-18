@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное - Военторг "Защитник"</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #006400;
+            --secondary-color: #8B4513;
+            --dark-color: #2F4F4F;
+            --heart-color: #ff4757;
+        }
+
+        /* Для прижатия футера к низу */
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            padding-top: 40px;
+            padding-bottom: 60px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--secondary-color) !important;
+        }
+
+        .badge-count {
+            background-color: var(--secondary-color) !important;
+            font-size: 0.7rem;
+        }
+
+        .empty-favorites {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            margin-top: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .empty-favorites-icon {
+            font-size: 5rem;
+            color: #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .empty-favorites h3 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .empty-favorites p {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-catalog {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-catalog:hover {
+            background-color: #004d00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 100, 0, 0.2);
+            color: white;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .page-header h1 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        /* Карточка товара */
+        .product-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            background: white;
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .product-image-container {
+            height: 200px;
+            width: 100%;
+            overflow: hidden;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .btn-remove-favorite {
+            background-color: transparent;
+            border: 1px solid #ddd;
+            color: var(--heart-color);
+            border-radius: 4px;
+            padding: 8px 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-remove-favorite:hover {
+            background-color: var(--heart-color);
+            color: white;
+            border-color: var(--heart-color);
+        }
+    </style>
+</head>
+<body>
+<!-- Навигация -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--dark-color);">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shield-alt"></i> Военторг "Защитник"
+        </a>
+
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/catalog">Каталог</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/favorites">Избранное</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/about">О нас</a>
+                </li>
+            </ul>
+
+            <div class="navbar-nav">
+                <a class="nav-link position-relative active" href="/favorites">
+                    <i class="fas fa-heart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-count"
+                          th:text="${favoritesCount}">0</span>
+                </a>
+                <a class="nav-link position-relative" href="/cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-count"
+                          th:text="${cartItemsCount}">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Основной контент -->
+<div class="main-content">
+    <div class="container">
+        <!-- Заголовок страницы -->
+        <div class="page-header">
+            <h1><i class="fas fa-heart text-danger me-2"></i>Избранное военных товаров</h1>
+            <p>Здесь собраны все товары, которые вы отметили как избранные</p>
+        </div>
+
+        <!-- Список избранных товаров -->
+        <div th:if="${products != null and not products.empty}" class="row">
+            <div th:each="product : ${products}" class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img th:src="${product.imageUrl}"
+                             th:alt="${product.name}"
+                             class="product-image"
+                             onerror="this.src='https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Товар'">
+                    </div>
+
+                    <div class="p-3">
+                        <h6 class="product-title" th:text="${product.name}">Название товара</h6>
+
+                        <div class="product-category mb-2">
+                            <i class="fas fa-tag text-muted"></i>
+                            <span th:text="${product.category?.name ?: 'Военные товары'}" class="text-muted small">Категория</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="product-price"
+                                 th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                                0 ₽
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <!-- Кнопка удаления из избранного -->
+                                <form th:action="@{/favorites/remove/{id}(id=${product.id})}" method="post">
+                                    <button type="submit" class="btn-remove-favorite" title="Удалить из избранного">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+
+                                <!-- Кнопка добавления в корзину -->
+                                <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                                    <button type="submit" class="btn"
+                                            style="background-color: var(--primary-color); color: white; border-radius: 4px; padding: 8px 12px;">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Если избранное пустое -->
+        <div th:if="${products == null or products.empty}" class="row">
+            <div class="col-12">
+                <div class="empty-favorites">
+                    <div class="empty-favorites-icon">
+                        <i class="far fa-heart"></i>
+                    </div>
+                    <h3>Товары отсутствуют</h3>
+                    <p>Перейдите в каталог и добавьте сюда, что пожелаете. Ваш список избранного пока пуст.</p>
+                    <a href="/catalog" class="btn btn-catalog">
+                        <i class="fas fa-shopping-bag me-2"></i>Перейти в каталог
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Футер -->
+<footer class="py-4" style="background-color: var(--dark-color); color: white; position: relative;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h5 class="text-center mb-3">Военторг "Защитник"</h5>
+                <p class="text-center mb-2">Качественное военное снаряжение и экипировка</p>
+                <p class="text-center mb-0">© 2024 Все права защищены</p>
+            </div>
+        </div>
+    </div>
+    <!-- Зеленая полоса внизу -->
+    <div style="background-color: var(--primary-color); height: 8px; width: 100%; position: absolute; bottom: 0; left: 0;"></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Анимация для кнопок
+    document.addEventListener('DOMContentLoaded', function() {
+        // Обработка ошибок изображений
+        document.querySelectorAll('.product-image').forEach(img => {
+            img.addEventListener('error', function() {
+                this.src = 'https://via.placeholder.com/300x200/2F4F4F/FFFFFF?text=Товар';
+                this.style.objectFit = 'contain';
+                this.style.padding = '20px';
+            });
+        });
+
+        // Анимация кнопки перехода в каталог
+        const catalogBtn = document.querySelector('.btn-catalog');
+        if (catalogBtn) {
+            catalogBtn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 5px 15px rgba(0, 100, 0, 0.2)';
+            });
+
+            catalogBtn.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            });
+        }
+
+        // Анимация удаления из избранного
+        document.querySelectorAll('.btn-remove-favorite').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                this.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - Военторг "Защитник"</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Кастомные стили -->
+    <style>
+        :root {
+            --primary-color: #006400; /* Темно-зеленый армейский */
+            --secondary-color: #8B4513; /* Коричневый хаки */
+            --dark-color: #2F4F4F; /* Темный грифельный */
+            --accent-color: #556B2F; /* Камуфляжный зеленый */
+            --light-bg: #f8f9fa;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 10px;
+            --camo-brown: #8B7355;
+            --camo-green: #556B2F;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .navbar {
+            background-color: var(--dark-color);
+            box-shadow: var(--shadow);
+        }
+
+        .cart-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .cart-header {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+            border: 2px solid var(--camo-brown);
+        }
+
+        .cart-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid var(--camo-brown);
+            position: relative;
+        }
+
+        .cart-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(139, 115, 85, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .product-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--camo-brown);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--camo-brown);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 2px solid var(--camo-brown);
+            border-radius: 8px;
+            padding: 5px;
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 20px;
+            border-top: 5px solid var(--primary-color);
+            border: 2px solid var(--camo-brown);
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, var(--primary-color), #004d00);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 20px;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 100, 0, 0.4);
+            background: linear-gradient(135deg, #004d00, var(--primary-color));
+        }
+
+        .checkout-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: #adb5bd;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: var(--radius);
+            border: 2px dashed var(--camo-brown);
+        }
+
+        .empty-cart i {
+            font-size: 80px;
+            color: var(--camo-brown);
+            margin-bottom: 20px;
+        }
+
+        .continue-btn {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .continue-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .price-highlight {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .total-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .badge-custom {
+            background: var(--secondary-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: white;
+        }
+
+        .cart-icon {
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .military-badge {
+            display: inline-block;
+            background: var(--camo-green);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin: 3px;
+            border: 1px solid var(--camo-brown);
+            font-weight: bold;
+        }
+
+        .product-specs {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .product-specs i {
+            color: var(--secondary-color);
+            margin-right: 5px;
+            width: 16px;
+        }
+
+        .section-title {
+            color: var(--dark-color);
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .military-alert {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .item-total {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--secondary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .product-category {
+            color: var(--secondary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Стили для модального окна оформления заказа */
+        .checkout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .checkout-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            border: 3px solid var(--secondary-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .checkout-modal-header {
+            background: linear-gradient(135deg, var(--primary-color), #004d00);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .checkout-modal-body {
+            padding: 30px;
+        }
+
+        .checkout-modal-footer {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-control {
+            border: 2px solid var(--camo-brown);
+            border-radius: 8px;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(0, 100, 0, 0.25);
+        }
+
+        .order-success {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .order-success i {
+            font-size: 60px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        /* Иконка для кнопки продолжить покупки */
+        .continue-shopping-icon {
+            font-size: 1rem; /* Нормальный размер иконки */
+            vertical-align: middle;
+        }
+
+        /* Кнопка истории заказов */
+        .order-history-btn {
+            background: linear-gradient(135deg, var(--dark-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 0;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: 2px solid var(--camo-brown);
+        }
+
+        .order-history-btn:hover {
+            background: linear-gradient(135deg, var(--accent-color), var(--dark-color));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(85, 107, 47, 0.3);
+        }
+
+        /* Стили для модального окна истории заказов */
+        .history-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1050;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .history-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 85vh;
+            border: 3px solid var(--secondary-color);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-modal-header {
+            background: linear-gradient(135deg, var(--dark-color), var(--accent-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-modal-body {
+            padding: 25px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .history-modal-footer {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        /* Стили для истории заказов */
+        .order-history-container {
+            margin-top: 20px;
+        }
+
+        .order-history-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid var(--camo-brown);
+            transition: all 0.3s;
+        }
+
+        .order-history-item:hover {
+            background: #e9ecef;
+            border-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-id {
+            font-weight: bold;
+            color: var(--dark-color);
+            font-size: 1.1rem;
+        }
+
+        .order-date {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-new { background-color: #ffc107; color: #000; }
+        .status-processing { background-color: #17a2b8; color: white; }
+        .status-shipped { background-color: #007bff; color: white; }
+        .status-delivered { background-color: #28a745; color: white; }
+        .status-cancelled { background-color: #dc3545; color: white; }
+
+        .order-total {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            text-align: right;
+        }
+
+        .order-items {
+            margin-top: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-item-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid var(--camo-brown);
+        }
+
+        .order-item-name {
+            flex: 2;
+            margin-left: 15px;
+        }
+
+        .order-item-quantity {
+            color: #666;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .order-item-price {
+            min-width: 100px;
+            text-align: right;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 5px 15px;
+            font-size: 0.85rem;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .no-orders i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #adb5bd;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 2px solid var(--camo-brown);
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--camo-brown);
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        /* Стили для деталей заказа */
+        .order-details {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px solid var(--camo-brown);
+            display: none;
+        }
+
+        .order-details.show {
+            display: block;
+        }
+
+        .order-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: var(--dark-color);
+            font-weight: bold;
+        }
+
+        /* Иконки для истории заказов */
+        .history-icon {
+            color: var(--secondary-color);
+            margin-right: 8px;
+        }
+
+        /* Стили для вкладок */
+        .history-tabs {
+            display: flex;
+            border-bottom: 3px solid var(--camo-brown);
+            margin-bottom: 20px;
+        }
+
+        .history-tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark-color);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .history-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+        }
+
+        .history-tab:hover:not(.active) {
+            background: #f8f9fa;
+        }
+
+        /* Счетчик на вкладке */
+        .tab-badge {
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        /* Стили для пустой истории */
+        .empty-history {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-history i {
+            font-size: 80px;
+            color: var(--camo-brown);
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        /* Анимация появления */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-history-item {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .history-modal-content {
+                width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+
+            .history-tabs {
+                flex-direction: column;
+            }
+
+            .history-tab {
+                border-bottom: 1px solid #dee2e6;
+                padding: 12px 20px;
+            }
+
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .order-total {
+                text-align: left;
+            }
+
+            .filters {
+                justify-content: center;
+            }
+
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .order-item-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .order-item-name {
+                margin-left: 0;
+            }
+
+            .order-item-quantity,
+            .order-item-price {
+                text-align: left;
+            }
+        }
+
+        /* Анимация для изменения количества */
+        @keyframes quantityChange {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .quantity-changing {
+            animation: quantityChange 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+<!-- Навигация -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <i class="fas fa-shield-alt me-2"></i>Военторг "Защитник"
+        </a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/catalog}">
+                <i class="fas fa-store me-1"></i>Каталог
+            </a>
+            <a class="nav-link position-relative" th:href="@{/cart}">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" th:text="${cartItemsCount}">0</span>
+            </a>
+            <a class="nav-link position-relative" th:href="@{/favorites}">
+                <i class="fas fa-heart"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                      style="background-color: var(--secondary-color); font-size: 0.7rem;"
+                      th:text="${favoritesCount}">0</span>
+            </a>
+            <a class="nav-link" th:href="@{/about}">
+                <i class="fas fa-info-circle me-1"></i>О нас
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Основной контент -->
+<div class="cart-container">
+    <!-- Заголовок -->
+    <div class="cart-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="mb-2"><i class="fas fa-shopping-cart me-2"></i>Ваша корзина</h1>
+                <p class="text-muted mb-0" th:if="${cartItems != null and !cartItems.isEmpty()}">
+                    <i class="fas fa-box me-1"></i>
+                    У вас <span class="fw-bold" th:text="${cartItems.size()}">0</span> товаров в корзине
+                </p>
+            </div>
+            <div>
+                <!-- Кнопка истории заказов -->
+                <button class="order-history-btn" onclick="openOrderHistory()">
+                    <i class="fas fa-history me-2"></i>История заказов
+                    <span class="tab-badge" id="orderCountBadge">0</span>
+                </button>
+
+                <button type="button" class="btn btn-outline-danger ms-2"
+                        th:if="${cartItems != null and !cartItems.isEmpty()}"
+                        onclick="clearCart()">
+                    <i class="fas fa-trash me-1"></i>Очистить корзину
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Левая колонка - товары -->
+        <div class="col-lg-8">
+            <!-- Пустая корзина -->
+            <div th:if="${cartItems == null or cartItems.isEmpty()}" class="empty-cart">
+                <div class="mb-4">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3 class="mb-3">Ваша корзина пуста</h3>
+                <p class="text-muted mb-4">Добавьте товары из каталога, чтобы сделать заказ</p>
+                <a th:href="@{/catalog}" class="continue-btn">
+                    <i class="fas fa-store me-2 continue-shopping-icon"></i>Перейти в каталог
+                </a>
+            </div>
+
+            <!-- Список товаров -->
+            <div th:each="item : ${cartItems}" class="cart-item">
+                <div class="row align-items-center">
+                    <!-- Изображение товара -->
+                    <div class="col-md-2">
+                        <img th:src="${item.product.imageUrl}"
+                             th:alt="${item.product.name}"
+                             class="product-image"
+                             onerror="this.src='https://via.placeholder.com/120x120/2F4F4F/FFFFFF?text=Товар'">
+                    </div>
+
+                    <!-- Информация о товаре -->
+                    <div class="col-md-4">
+                        <h5 class="mb-2">
+                            <a th:href="@{/catalog}"
+                               class="text-decoration-none text-dark">
+                                <span th:text="${item.product.name}">Название товара</span>
+                            </a>
+                        </h5>
+
+                        <div class="product-category mb-2">
+                            <i class="fas fa-tag"></i>
+                            <span th:text="${item.product.category?.name ?: 'Военные товары'}">Категория</span>
+                        </div>
+
+                        <div class="product-specs">
+                            <div th:if="${item.product.manufacturer}">
+                                <i class="fas fa-industry"></i>
+                                <span th:text="${item.product.manufacturer}">Производитель</span>
+                            </div>
+                            <div th:if="${item.product.size}">
+                                <i class="fas fa-ruler"></i>
+                                <span th:text="'Размер: ' + ${item.product.size}">Размер</span>
+                            </div>
+                            <div th:if="${item.product.weightG}">
+                                <i class="fas fa-weight-hanging"></i>
+                                <span th:text="${item.product.weightG >= 1000 ? (item.product.weightG / 1000.0) + ' кг' : item.product.weightG + ' г'}">
+                                    Вес
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <span class="military-badge" th:if="${item.product.inStock > 0}">
+                                <i class="fas fa-box"></i>
+                                <span th:text="${item.product.inStock} + ' шт. в наличии'">В наличии</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Количество - УПРОЩЕННАЯ ВЕРСИЯ -->
+                    <div class="col-md-3">
+                        <div class="quantity-control">
+                            <!-- Форма для уменьшения -->
+                            <form th:action="@{/cart/update/{id}(id=${item.product.id})}"
+                                  method="post"
+                                  class="d-inline"
+                                  id="decreaseForm_${item.product.id}">
+                                <input type="hidden" name="quantity" th:value="${item.quantity - 1}">
+                                <button type="submit" class="quantity-btn"
+                                        th:disabled="${item.quantity <= 1}"
+                                        onclick="return checkQuantity(${item.quantity - 1}, ${item.product.inStock})">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                            </form>
+
+                            <!-- Отображение текущего количества -->
+                            <div class="quantity-input" id="quantityDisplay_${item.product.id}">
+                                <span th:text="${item.quantity}">1</span>
+                            </div>
+
+                            <!-- Форма для увеличения -->
+                            <form th:action="@{/cart/update/{id}(id=${item.product.id})}"
+                                  method="post"
+                                  class="d-inline"
+                                  id="increaseForm_${item.product.id}">
+                                <input type="hidden" name="quantity" th:value="${item.quantity + 1}">
+                                <button type="submit" class="quantity-btn"
+                                        th:disabled="${item.quantity >= item.product.inStock or item.quantity >= 99}"
+                                        onclick="return checkQuantity(${item.quantity + 1}, ${item.product.inStock})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            Максимум: <span th:text="${item.product.inStock}">0</span> шт.
+                        </small>
+                    </div>
+
+                    <!-- Цена и удаление -->
+                    <div class="col-md-3 text-end">
+                        <div class="mb-3 item-total">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Цена:</span>
+                                <span class="price-highlight"
+                                      th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                                    0 ₽
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Кол-во:</span>
+                                <span th:text="${item.quantity}">1</span>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold">Итого:</span>
+                                <span class="fw-bold fs-5"
+                                      th:text="${#numbers.formatDecimal(item.getTotalPrice(), 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                                    0 ₽
+                                </span>
+                            </div>
+                        </div>
+                        <form th:action="@{/cart/remove/{id}(id=${item.product.id})}" method="post">
+                            <button type="submit" class="remove-btn">
+                                <i class="fas fa-trash me-1"></i>Удалить
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - итого -->
+        <div class="col-lg-4">
+            <div class="summary-card">
+                <h4 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Сводка заказа</h4>
+
+                <!-- Сумма товаров -->
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Сумма товаров</span>
+                    <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 2, 'POINT') + ' ₽'}">0 ₽</span>
+                </div>
+
+                <!-- Доставка -->
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Доставка</span>
+                    <span>
+                        <span th:if="${totalPrice >= 10000}" class="text-success">
+                            Бесплатно <i class="fas fa-check-circle"></i>
+                        </span>
+                        <span th:unless="${totalPrice >= 10000}">500 ₽</span>
+                    </span>
+                </div>
+
+                <hr>
+
+                <!-- Общая сумма -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold">Общая сумма</span>
+                    <span class="total-price">
+                        <span th:if="${totalPrice >= 10000}"
+                              th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                            0 ₽
+                        </span>
+                        <span th:unless="${totalPrice >= 10000}"
+                              th:text="${#numbers.formatDecimal(totalPrice + 500, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                            0 ₽
+                        </span>
+                    </span>
+                </div>
+
+                <!-- Информация о доставке -->
+                <div class="military-alert">
+                    <small>
+                        <i class="fas fa-shipping-fast me-1"></i>
+                        <strong>Бесплатная доставка</strong> при заказе от 10 000 ₽<br>
+                        <i class="fas fa-clock me-1"></i>
+                        Доставка по России: 3-7 рабочих дней<br>
+                        <i class="fas fa-store me-1"></i>
+                        Самовывоз: Москва, ул. Армейская, 15
+                    </small>
+                </div>
+
+                <!-- Кнопка оформления -->
+                <div class="d-grid gap-2 mt-4">
+                    <button class="checkout-btn" id="checkoutButton" th:if="${totalPrice > 0}">
+                        <i class="fas fa-flag me-2"></i>
+                        Оформить заказ
+                    </button>
+                    <button class="checkout-btn" disabled th:unless="${totalPrice > 0}">
+                        <i class="fas fa-flag me-2"></i>
+                        Оформить заказ
+                    </button>
+                </div>
+
+                <!-- Дополнительные опции -->
+                <div class="mt-3">
+                    <a th:href="@{/catalog}" class="text-decoration-none d-block text-center py-2">
+                        <i class="fas fa-arrow-left me-1 continue-shopping-icon"></i>Продолжить покупки
+                    </a>
+                    <a th:href="@{/favorites}" class="text-decoration-none d-block text-center py-2 text-secondary">
+                        <i class="fas fa-heart me-1"></i>Перейти в избранное
+                    </a>
+                </div>
+
+                <!-- Гарантии -->
+                <div class="mt-4 pt-3 border-top">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        <strong>Гарантия качества:</strong> Все товары сертифицированы<br>
+                        <i class="fas fa-check-circle me-1"></i>
+                        <strong>Безопасная оплата:</strong> SSL шифрование
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно истории заказов -->
+<div class="history-modal" id="historyModal">
+    <div class="history-modal-content">
+        <div class="history-modal-header">
+            <h3 class="mb-0"><i class="fas fa-history me-2"></i>История ваших заказов</h3>
+            <button class="btn btn-close btn-close-white" onclick="closeOrderHistory()"></button>
+        </div>
+
+        <div class="history-modal-body">
+            <!-- Вкладки -->
+            <div class="history-tabs">
+                <button class="history-tab active" onclick="switchTab('all')">
+                    Все заказы
+                    <span class="tab-badge" id="allCount">0</span>
+                </button>
+                <button class="history-tab" onclick="switchTab('active')">
+                    Активные
+                    <span class="tab-badge" id="activeCount">0</span>
+                </button>
+                <button class="history-tab" onclick="switchTab('completed')">
+                    Завершенные
+                    <span class="tab-badge" id="completedCount">0</span>
+                </button>
+                <button class="history-tab" onclick="switchTab('cancelled')">
+                    Отмененные
+                    <span class="tab-badge" id="cancelledCount">0</span>
+                </button>
+            </div>
+
+            <!-- Фильтры -->
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterOrders('all-time')">Все время</button>
+                <button class="filter-btn" onclick="filterOrders('month')">Этот месяц</button>
+                <button class="filter-btn" onclick="filterOrders('year')">Этот год</button>
+                <button class="filter-btn" onclick="filterOrders('last-month')">Прошлый месяц</button>
+            </div>
+
+            <!-- Контейнер истории заказов -->
+            <div class="order-history-container" id="orderHistoryContainer">
+                <!-- Здесь будет загружаться история заказов -->
+                <div class="empty-history">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4>У вас еще нет заказов</h4>
+                    <p class="text-muted">Сделайте свой первый заказ и он появится здесь</p>
+                    <button class="btn btn-primary mt-3" onclick="closeOrderHistory()">
+                        <i class="fas fa-shopping-cart me-2"></i>Сделать заказ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Пагинация -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button class="page-btn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i></button>
+                <span class="page-info" id="pageInfo">Страница 1 из 1</span>
+                <button class="page-btn" onclick="changePage(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="history-modal-footer">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Для повторения заказа добавьте товары из истории в корзину
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно оформления заказа -->
+<div class="checkout-modal" id="checkoutModal">
+    <div class="checkout-modal-content">
+        <div class="checkout-modal-header">
+            <h3><i class="fas fa-flag me-2"></i>Оформление заказа</h3>
+        </div>
+
+        <div class="checkout-modal-body">
+            <!-- Форма оформления заказа -->
+            <div id="checkoutForm">
+                <div class="mb-4">
+                    <h5>Данные для доставки</h5>
+                    <p class="text-muted">Заполните форму для оформления заказа</p>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">ФИО *</label>
+                    <input type="text" class="form-control" id="fullName" placeholder="Иванов Иван Иванович" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Телефон *</label>
+                    <input type="tel" class="form-control" id="phone" placeholder="+7 (999) 123-45-67" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" placeholder="ivanov@example.com">
+                </div>
+
+                <div class="mb-3">
+                    <label for="address" class="form-label">Адрес доставки *</label>
+                    <textarea class="form-control" id="address" rows="3"
+                              placeholder="г. Москва, ул. Армейская, д. 15, кв. 42" required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="comment" class="form-label">Комментарий к заказу</label>
+                    <textarea class="form-control" id="comment" rows="2"
+                              placeholder="Дополнительные пожелания..."></textarea>
+                </div>
+
+                <div class="alert alert-info">
+                    <small>
+                        <i class="fas fa-info-circle me-1"></i>
+                        После подтверждения заказа вы получите SMS с номером заказа.<br>
+                        С вами свяжется наш менеджер для уточнения деталей.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Сообщение об успешном заказе -->
+            <div id="orderSuccess" class="order-success" style="display: none;">
+                <i class="fas fa-check-circle"></i>
+                <h4 class="mb-3">Заказ успешно оформлен!</h4>
+                <p class="text-muted mb-4">
+                    Номер вашего заказа: <strong>#ORDER-<span id="orderNumber">12345</span></strong><br>
+                    В ближайшее время с вами свяжется наш менеджер для подтверждения.
+                </p>
+                <div class="alert alert-success">
+                    <i class="fas fa-shipping-fast me-2"></i>
+                    <strong>Адрес доставки:</strong><br>
+                    <span id="deliveryAddress"></span>
+                </div>
+                <button type="button" class="btn btn-primary mt-3" onclick="viewOrderDetails()">
+                    <i class="fas fa-eye me-2"></i>Посмотреть детали заказа
+                </button>
+            </div>
+        </div>
+
+        <div class="checkout-modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelButton">Отмена</button>
+            <button type="button" class="btn btn-success" id="confirmOrderButton">
+                <i class="fas fa-check me-1"></i>Подтвердить заказ
+            </button>
+            <button type="button" class="btn btn-primary" id="backToCartButton" style="display: none;">
+                <i class="fas fa-shopping-cart me-1"></i>Вернуться в корзину
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    // Система хранения заказов в localStorage (в реальном приложении будет бэкенд)
+    class OrderStorage {
+        static STORAGE_KEY = 'military_shop_orders';
+
+        // Получение всех заказов
+        static getAllOrders() {
+            const orders = localStorage.getItem(this.STORAGE_KEY);
+            return orders ? JSON.parse(orders) : [];
+        }
+
+        // Добавление нового заказа
+        static addOrder(order) {
+            const orders = this.getAllOrders();
+            orders.unshift(order); // Добавляем в начало (новые сверху)
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(orders));
+            return order;
+        }
+
+        // Получение заказа по ID
+        static getOrderById(orderId) {
+            const orders = this.getAllOrders();
+            return orders.find(order => order.id === orderId);
+        }
+
+        // Обновление статуса заказа
+        static updateOrderStatus(orderId, newStatus) {
+            const orders = this.getAllOrders();
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = newStatus;
+                orders[orderIndex].statusText = this.getStatusText(newStatus);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(orders));
+                return true;
+            }
+            return false;
+        }
+
+        // Получение текста статуса
+        static getStatusText(status) {
+            const statusMap = {
+                'new': 'Новый',
+                'processing': 'В обработке',
+                'shipped': 'Отправлен',
+                'delivered': 'Доставлен',
+                'cancelled': 'Отменен'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Получение статистики по заказам
+        static getOrderStats() {
+            const orders = this.getAllOrders();
+            return {
+                total: orders.length,
+                active: orders.filter(o => o.status === 'new' || o.status === 'processing' || o.status === 'shipped').length,
+                completed: orders.filter(o => o.status === 'delivered').length,
+                cancelled: orders.filter(o => o.status === 'cancelled').length
+            };
+        }
+
+        // Очистка всех заказов (для тестирования)
+        static clearAllOrders() {
+            localStorage.removeItem(this.STORAGE_KEY);
+        }
+    }
+
+    // Глобальные переменные
+    let currentTab = 'all';
+    let currentFilter = 'all-time';
+    let currentPage = 1;
+    const itemsPerPage = 5;
+    let currentCartItems = [];
+
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        updateOrderCountBadge();
+        loadCurrentCartItems();
+    });
+
+    // Загрузка текущих товаров из корзины
+    function loadCurrentCartItems() {
+        const cartItems = document.querySelectorAll('.cart-item');
+        currentCartItems = [];
+
+        cartItems.forEach(item => {
+            const productName = item.querySelector('h5 span').textContent;
+            const quantity = parseInt(item.querySelector('.quantity-input span').textContent);
+            const price = parseFloat(item.querySelector('.price-highlight').textContent.replace(/[^\d.]/g, ''));
+            const image = item.querySelector('.product-image').src;
+
+            currentCartItems.push({
+                name: productName,
+                quantity: quantity,
+                price: price,
+                image: image
+            });
+        });
+    }
+
+    // Открытие модального окна истории заказов
+    function openOrderHistory() {
+        document.getElementById('historyModal').style.display = 'flex';
+        loadOrderHistory();
+    }
+
+    // Закрытие модального окна истории заказов
+    function closeOrderHistory() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+
+    // Переключение вкладок
+    function switchTab(tab) {
+        currentTab = tab;
+        currentPage = 1;
+
+        // Обновляем активную вкладку
+        document.querySelectorAll('.history-tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+
+        loadOrderHistory();
+    }
+
+    // Фильтрация заказов по времени
+    function filterOrders(filter) {
+        currentFilter = filter;
+        currentPage = 1;
+
+        // Обновляем активный фильтр
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        loadOrderHistory();
+    }
+
+    // Загрузка истории заказов
+    function loadOrderHistory() {
+        const container = document.getElementById('orderHistoryContainer');
+        const allOrders = OrderStorage.getAllOrders();
+
+        // Фильтрация заказов по выбранной вкладке
+        let filteredOrders = allOrders;
+
+        if (currentTab === 'active') {
+            filteredOrders = allOrders.filter(order =>
+                order.status === 'new' || order.status === 'processing' || order.status === 'shipped'
+            );
+        } else if (currentTab === 'completed') {
+            filteredOrders = allOrders.filter(order =>
+                order.status === 'delivered'
+            );
+        } else if (currentTab === 'cancelled') {
+            filteredOrders = allOrders.filter(order =>
+                order.status === 'cancelled'
+            );
+        }
+
+        // Фильтрация по времени
+        const now = new Date();
+        filteredOrders = filteredOrders.filter(order => {
+            const orderDate = new Date(order.date);
+            const diffTime = now - orderDate;
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+            switch(currentFilter) {
+                case 'month':
+                    return diffDays <= 30;
+                case 'year':
+                    return diffDays <= 365;
+                case 'last-month':
+                    return diffDays > 30 && diffDays <= 60;
+                default:
+                    return true;
+            }
+        });
+
+        // Обновляем счетчики
+        updateCounters();
+
+        // Пагинация
+        const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedOrders = filteredOrders.slice(startIndex, endIndex);
+
+        // Отображение заказов
+        if (paginatedOrders.length === 0) {
+            container.innerHTML = `
+                <div class="empty-history">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4>Заказов не найдено</h4>
+                    <p class="text-muted">Попробуйте изменить фильтры или вкладку</p>
+                    <button class="btn btn-primary mt-3" onclick="closeOrderHistory()">
+                        <i class="fas fa-shopping-cart me-2"></i>Сделать заказ
+                    </button>
+                </div>
+            `;
+            document.getElementById('pagination').style.display = 'none';
+        } else {
+            let html = '';
+
+            paginatedOrders.forEach(order => {
+                const orderDate = new Date(order.date);
+                const formattedDate = orderDate.toLocaleDateString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                html += `
+                    <div class="order-history-item">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <div class="order-id">
+                                    <i class="fas fa-receipt history-icon"></i>
+                                    Заказ ${order.id}
+                                </div>
+                                <div class="order-date">
+                                    <i class="far fa-calendar history-icon"></i>
+                                    ${formattedDate}
+                                </div>
+                            </div>
+                            <div>
+                                <span class="order-status status-${order.status}">${order.statusText}</span>
+                                <div class="order-total mt-2">
+                                    ${formatCurrency(order.total)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-items">
+                            ${order.items.map(item => `
+                                <div class="order-item">
+                                    <img src="${item.image}" alt="${item.name}" class="order-item-image" onerror="this.src='https://via.placeholder.com/50x50/2F4F4F/FFFFFF?text=Товар'">
+                                    <div class="order-item-name">${item.name}</div>
+                                    <div class="order-item-quantity">${item.quantity} шт.</div>
+                                    <div class="order-item-price">${formatCurrency(item.price * item.quantity)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="order-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="repeatOrder('${order.id}')">
+                                <i class="fas fa-redo me-1"></i>Повторить заказ
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="toggleOrderDetails('${order.id}')">
+                                <i class="fas fa-info-circle me-1"></i>Подробнее
+                            </button>
+                            ${order.status === 'new' || order.status === 'processing' ?
+                                `<button class="btn btn-sm btn-outline-danger" onclick="cancelOrder('${order.id}')">
+                                    <i class="fas fa-times me-1"></i>Отменить
+                                </button>` : ''
+                            }
+                        </div>
+
+                        <div class="order-details" id="details-${order.id}">
+                            <div class="order-detail-row">
+                                <span class="detail-label">Адрес доставки:</span>
+                                <span class="detail-value">${order.shippingAddress}</span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Клиент:</span>
+                                <span class="detail-value">${order.customerName} (${order.phone})</span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value">${order.email || 'Не указан'}</span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Способ оплаты:</span>
+                                <span class="detail-value">${order.paymentMethod}</span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Комментарий:</span>
+                                <span class="detail-value">${order.comment || 'Нет комментария'}</span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Статус заказа:</span>
+                                <span class="detail-value">
+                                    <span class="order-status status-${order.status}">${order.statusText}</span>
+                                </span>
+                            </div>
+                            <div class="order-detail-row">
+                                <span class="detail-label">Дата оформления:</span>
+                                <span class="detail-value">${formattedDate}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Настройка пагинации
+            if (filteredOrders.length > itemsPerPage) {
+                document.getElementById('pagination').style.display = 'flex';
+                document.getElementById('pageInfo').textContent =
+                    `Страница ${currentPage} из ${totalPages}`;
+            } else {
+                document.getElementById('pagination').style.display = 'none';
+            }
+        }
+    }
+
+    // Обновление счетчиков
+    function updateCounters() {
+        const stats = OrderStorage.getOrderStats();
+        document.getElementById('allCount').textContent = stats.total;
+        document.getElementById('activeCount').textContent = stats.active;
+        document.getElementById('completedCount').textContent = stats.completed;
+        document.getElementById('cancelledCount').textContent = stats.cancelled;
+        document.getElementById('orderCountBadge').textContent = stats.total;
+    }
+
+    // Обновление бейджа на кнопке
+    function updateOrderCountBadge() {
+        const stats = OrderStorage.getOrderStats();
+        document.getElementById('orderCountBadge').textContent = stats.total;
+    }
+
+    // Переключение страниц
+    function changePage(direction) {
+        const allOrders = OrderStorage.getAllOrders();
+        const filteredOrders = getFilteredOrders(allOrders);
+        const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+
+        currentPage += direction;
+
+        if (currentPage < 1) currentPage = 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        loadOrderHistory();
+    }
+
+    // Получение отфильтрованных заказов
+    function getFilteredOrders(orders) {
+        let filteredOrders = orders;
+
+        if (currentTab === 'active') {
+            filteredOrders = orders.filter(order =>
+                order.status === 'new' || order.status === 'processing' || order.status === 'shipped'
+            );
+        } else if (currentTab === 'completed') {
+            filteredOrders = orders.filter(order =>
+                order.status === 'delivered'
+            );
+        } else if (currentTab === 'cancelled') {
+            filteredOrders = orders.filter(order =>
+                order.status === 'cancelled'
+            );
+        }
+
+        return filteredOrders;
+    }
+
+    // Повторение заказа
+    function repeatOrder(orderId) {
+        const order = OrderStorage.getOrderById(orderId);
+        if (!order) {
+            alert('Заказ не найден');
+            return;
+        }
+
+        // В реальном приложении здесь будет запрос на сервер
+        if (confirm('Добавить все товары из этого заказа в корзину?')) {
+            // Добавляем товары в корзину
+            order.items.forEach(item => {
+                // Здесь должен быть код для добавления в корзину
+                console.log('Добавление товара:', item.name);
+            });
+
+            alert(`Товары из заказа ${orderId} добавлены в корзину!`);
+            closeOrderHistory();
+            window.location.reload(); // Обновляем страницу для отображения изменений
+        }
+    }
+
+    // Отмена заказа
+    function cancelOrder(orderId) {
+        if (confirm('Вы уверены, что хотите отменить этот заказ?')) {
+            if (OrderStorage.updateOrderStatus(orderId, 'cancelled')) {
+                alert('Заказ отменен');
+                loadOrderHistory(); // Обновляем список
+                updateOrderCountBadge();
+            } else {
+                alert('Ошибка при отмене заказа');
+            }
+        }
+    }
+
+    // Показать/скрыть детали заказа
+    function toggleOrderDetails(orderId) {
+        const details = document.getElementById(`details-${orderId}`);
+        details.classList.toggle('show');
+
+        const button = event.target.closest('button');
+        if (details.classList.contains('show')) {
+            button.innerHTML = '<i class="fas fa-times me-1"></i>Скрыть';
+        } else {
+            button.innerHTML = '<i class="fas fa-info-circle me-1"></i>Подробнее';
+        }
+    }
+
+    // Создание нового заказа из текущей корзины
+    function createNewOrder(customerData) {
+        const now = new Date();
+        const orderId = `ORDER-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+
+        // Получаем общую сумму
+        const totalElement = document.querySelector('.total-price span');
+        const totalText = totalElement.textContent.replace(/[^\d.]/g, '');
+        const total = parseFloat(totalText);
+
+        // Получаем товары из корзины
+        loadCurrentCartItems();
+
+        const newOrder = {
+            id: orderId,
+            date: now.toISOString(),
+            total: total,
+            status: 'new',
+            statusText: 'Новый',
+            items: currentCartItems.map(item => ({
+                name: item.name,
+                quantity: item.quantity,
+                price: item.price,
+                image: item.image
+            })),
+            customerName: customerData.fullName,
+            phone: customerData.phone,
+            email: customerData.email,
+            shippingAddress: customerData.address,
+            paymentMethod: 'При получении',
+            comment: customerData.comment,
+            deliveryPrice: total >= 10000 ? 0 : 500,
+            itemsPrice: total - (total >= 10000 ? 0 : 500)
+        };
+
+        // Сохраняем заказ
+        OrderStorage.addOrder(newOrder);
+
+        return newOrder;
+    }
+
+    // Форматирование валюты
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('ru-RU', {
+            style: 'currency',
+            currency: 'RUB',
+            minimumFractionDigits: 2
+        }).format(amount);
+    }
+
+    // Проверка допустимого количества перед отправкой формы
+    function checkQuantity(newQuantity, maxStock) {
+        if (newQuantity < 1) {
+            alert('Количество не может быть меньше 1');
+            return false;
+        }
+        if (newQuantity > maxStock) {
+            alert('Нельзя заказать больше, чем есть в наличии! Максимум: ' + maxStock);
+            return false;
+        }
+        if (newQuantity > 99) {
+            alert('Максимальное количество за один раз - 99 шт.');
+            return false;
+        }
+        return true;
+    }
+
+    // Очистка корзины
+    function clearCart() {
+        if (confirm('Вы уверены, что хотите очистить корзину? Все товары будут удалены.')) {
+            const clearForm = document.querySelector('form[action*="/cart/clear"]');
+            if (clearForm) {
+                clearForm.submit();
+            }
+        }
+    }
+
+    // Модальное окно оформления заказа
+    const checkoutModal = document.getElementById('checkoutModal');
+    const checkoutButton = document.getElementById('checkoutButton');
+    const cancelButton = document.getElementById('cancelButton');
+    const confirmOrderButton = document.getElementById('confirmOrderButton');
+    const backToCartButton = document.getElementById('backToCartButton');
+
+    // Открытие модального окна
+    if (checkoutButton) {
+        checkoutButton.addEventListener('click', function() {
+            checkoutModal.style.display = 'flex';
+            checkoutForm.style.display = 'block';
+            orderSuccess.style.display = 'none';
+            confirmOrderButton.style.display = 'block';
+            backToCartButton.style.display = 'none';
+            cancelButton.textContent = 'Отмена';
+
+            // Очистка формы (опционально)
+            document.getElementById('fullName').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('address').value = '';
+            document.getElementById('comment').value = '';
+        });
+    }
+
+    // Закрытие модального окна
+    cancelButton.addEventListener('click', function() {
+        checkoutModal.style.display = 'none';
+    });
+
+    // Клик вне модального окна для закрытия
+    checkoutModal.addEventListener('click', function(e) {
+        if (e.target === checkoutModal) {
+            checkoutModal.style.display = 'none';
+        }
+    });
+
+    historyModal.addEventListener('click', function(e) {
+        if (e.target === historyModal) {
+            closeOrderHistory();
+        }
+    });
+
+    // Подтверждение заказа
+    confirmOrderButton.addEventListener('click', function() {
+        const fullName = document.getElementById('fullName').value;
+        const phone = document.getElementById('phone').value;
+        const address = document.getElementById('address').value;
+        const email = document.getElementById('email').value;
+        const comment = document.getElementById('comment').value;
+
+        // Простая валидация
+        if (!fullName || !phone || !address) {
+            alert('Пожалуйста, заполните все обязательные поля (отмечены *)');
+            return;
+        }
+
+        // Проверка номера телефона
+        const phoneRegex = /^(\+7|7|8)?[\s\-]?\(?[489][0-9]{2}\)?[\s\-]?[0-9]{3}[\s\-]?[0-9]{2}[\s\-]?[0-9]{2}$/;
+        if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+            alert('Пожалуйста, введите корректный номер телефона');
+            return;
+        }
+
+        // Создаем новый заказ
+        const customerData = {
+            fullName: fullName,
+            phone: phone,
+            email: email,
+            address: address,
+            comment: comment
+        };
+
+        const newOrder = createNewOrder(customerData);
+
+        // Показать сообщение об успехе
+        checkoutForm.style.display = 'none';
+        orderSuccess.style.display = 'block';
+        orderNumber.textContent = newOrder.id;
+        deliveryAddress.textContent = address;
+
+        confirmOrderButton.style.display = 'none';
+        backToCartButton.style.display = 'block';
+        cancelButton.textContent = 'Закрыть';
+
+        // Обновляем счетчик заказов
+        updateOrderCountBadge();
+
+        // Очищаем корзину через 2 секунды
+        setTimeout(() => {
+            clearCartAfterOrder();
+        }, 2000);
+    });
+
+    // Просмотр деталей заказа после оформления
+    function viewOrderDetails() {
+        checkoutModal.style.display = 'none';
+        openOrderHistory();
+
+        // Прокручиваем к последнему заказу
+        setTimeout(() => {
+            const firstOrder = document.querySelector('.order-history-item');
+            if (firstOrder) {
+                firstOrder.scrollIntoView({ behavior: 'smooth' });
+                firstOrder.style.animation = 'fadeIn 1s';
+            }
+        }, 500);
+    }
+
+    // Очистка корзины после заказа
+    function clearCartAfterOrder() {
+        // В реальном приложении здесь будет запрос на сервер
+        const clearForm = document.querySelector('form[action*="/cart/clear"]');
+        if (clearForm) {
+            // Сохраняем информацию о заказе перед очисткой
+            const orderInfo = {
+                orderId: orderNumber.textContent,
+                address: deliveryAddress.textContent,
+                date: new Date().toLocaleString('ru-RU')
+            };
+
+            sessionStorage.setItem('lastOrder', JSON.stringify(orderInfo));
+
+            // Очищаем корзину
+            clearForm.submit();
+        }
+    }
+
+    // Возврат в корзину (после оформления заказа)
+    backToCartButton.addEventListener('click', function() {
+        checkoutModal.style.display = 'none';
+        window.location.reload(); // Перезагружаем страницу для обновления корзины
+    });
+
+    // Если заказ успешно оформлен, показать сообщение
+    if (window.location.href.includes('order=success')) {
+        const lastOrder = sessionStorage.getItem('lastOrder');
+        if (lastOrder) {
+            const orderData = JSON.parse(lastOrder);
+            setTimeout(function() {
+                alert(`Заказ ${orderData.orderId} успешно оформлен!\nАдрес доставки: ${orderData.address}\nДата: ${orderData.date}`);
+                sessionStorage.removeItem('lastOrder');
+            }, 500);
+        }
+    }
+
+    // Плавная прокрутка
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Анимация при добавлении в корзину
+    if (window.location.href.includes('added=true')) {
+        const item = document.querySelector('.cart-item:last-child');
+        if (item) {
+            item.style.animation = 'pulse 0.5s';
+            setTimeout(() => {
+                item.style.animation = '';
+            }, 500);
+        }
+    }
+
+    // Закрытие модальных окон клавишей ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeOrderHistory();
+            checkoutModal.style.display = 'none';
+        }
+    });
+
+    // Загрузка демо-данных (для тестирования)
+    function loadDemoOrders() {
+        if (OrderStorage.getAllOrders().length === 0) {
+            const demoOrders = [
+                {
+                    id: "ORDER-20240115-001",
+                    date: "2024-01-15T14:30:00",
+                    total: 14580.50,
+                    status: "delivered",
+                    statusText: "Доставлен",
+                    items: [
+                        { name: "Бронежилет 'Страж'", quantity: 1, price: 12500, image: "https://via.placeholder.com/50x50/2F4F4F/FFFFFF?text=БЖ" },
+                        { name: "Тактические перчатки", quantity: 2, price: 1040.25, image: "https://via.placeholder.com/50x50/8B4513/FFFFFF?text=Пер" }
+                    ],
+                    customerName: "Иванов Иван Иванович",
+                    phone: "+7 (999) 123-45-67",
+                    email: "ivanov@example.com",
+                    shippingAddress: "г. Москва, ул. Армейская, д. 15, кв. 42",
+                    paymentMethod: "Картой онлайн",
+                    comment: "Прошу упаковать в подарочную упаковку",
+                    deliveryPrice: 0,
+                    itemsPrice: 14580.50
+                }
+            ];
+
+            demoOrders.forEach(order => OrderStorage.addOrder(order));
+            updateOrderCountBadge();
+        }
+    }
+
+    // Инициализация демо-данных (можно удалить в продакшене)
+    loadDemoOrders();
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

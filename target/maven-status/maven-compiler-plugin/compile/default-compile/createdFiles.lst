@@ -1,0 +1,16 @@
+com\alcoholstore\model\CartItem.class
+com\alcoholstore\repository\CategoryRepository.class
+com\alcoholstore\config\DataSourceConfig.class
+com\alcoholstore\service\CatalogService.class
+com\alcoholstore\model\Category.class
+com\alcoholstore\repository\ProductRepository.class
+com\alcoholstore\model\Product.class
+com\alcoholstore\service\CartService.class
+com\alcoholstore\service\OrderService.class
+com\alcoholstore\repository\OrderRepository.class
+com\alcoholstore\model\Order.class
+com\alcoholstore\MainApplication.class
+com\alcoholstore\controller\HomeController.class
+com\alcoholstore\controller\OrderController.class
+com\alcoholstore\repository\CartItemRepository.class
+com\alcoholstore\model\OrderItem.class
